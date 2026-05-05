@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<title>Gamma Rechner</title>
+
+<style>
+body { font-family: Arial; padding: 20px; max-width: 420px; margin: auto; }
+
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+}
+
+.medbutton {
+    background: #f2f2f2;
+    border: 1px solid #ccc;
+    cursor: pointer;
+    font-weight: bold;
+    text-align: left;
+}
+
+.medbutton:hover {
+    background: #ddd;
+}
+
+.result {
+    font-size: 22px;
+    font-weight: bold;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #f5f5f5;
+}
+
+.fixwert {
+    font-weight: bold;
+    color: red;
+}
+
+#suche {
+    margin-bottom: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>γ-Rechner (µg/kg/min)</h2>
+
+<p>Fix: <span class="fixwert" id="fixanzeige">kein Medikament gewählt</span></p>
+
+<!-- SUCHFELD -->
+<input type="text" id="suche" placeholder="Medikament suchen..." onkeyup="filterMedikamente()">
+
+<!-- BUTTON LISTE -->
+<div id="medListe"></div>
+
+<hr>
+
+<label>Gewicht (kg)</label>
+<input type="number" id="gewicht" placeholder="z.B. 50">
+
+<label>Laufrate (ml/h)</label>
+<input type="number" id="laufrate" placeholder="z.B. 5">
+
+<button onclick="berechnen()">Berechnen</button>
+
+<div class="result" id="ergebnis"></div>
+
+<script>
+
+// 📦 MEDIKAMENTE HIER ERWEITERN
+const medikamente = [
+    { name: "Actilyse", dosis: 50, volumen: 50 },
+    { name: "Noradrenalin", dosis: 4, volumen: 50 },
+    { name: "Adrenalin", dosis: 1, volumen: 50 },
+    { name: "Dobutamin", dosis: 250, volumen: 50 },
+    { name: "Dopamin", dosis: 200, volumen: 50 },
+    { name: "Midazolam", dosis: 50, volumen: 50 },
+    { name: "Propofol", dosis: 1000, volumen: 50 }
+];
+
+let dosis_mg = 0;
+let volumen_ml = 0;
+
+// 🔘 Buttons generieren
+function renderMedikamente(liste) {
+    let container = document.getElementById("medListe");
+    container.innerHTML = "";
+
+    liste.forEach(med => {
+        let btn = document.createElement("button");
+        btn.className = "medbutton";
+        btn.innerText = med.name + " (" + med.dosis + " mg / " + med.volumen + " ml)";
+
+        btn.onclick = () => setMedikament(med);
+
+        container.appendChild(btn);
+    });
+}
+
+// 🔍 Suchfunktion
+function filterMedikamente() {
+    let suche = document.getElementById("suche").value.toLowerCase();
+
+    let gefiltert = medikamente.filter(med =>
+        med.name.toLowerCase().includes(suche)
+    );
+
+    renderMedikamente(gefiltert);
+}
+
+// 📌 Medikament setzen
+function setMedikament(med) {
+    dosis_mg = med.dosis;
+    volumen_ml = med.volumen;
+
+    document.getElementById("fixanzeige").innerHTML =
+        med.name + " – " + med.dosis + " mg / " + med.volumen + " ml";
+}
+
+// 🧮 Berechnung
+function berechnen() {
+    let gewicht = parseFloat(document.getElementById('gewicht').value);
+    let laufrate = parseFloat(document.getElementById('laufrate').value);
+
+    if (!gewicht || !laufrate || dosis_mg === 0) {
+        document.getElementById('ergebnis').innerText =
+            "Bitte Medikament wählen und alle Felder ausfüllen!";
+        return;
+    }
+
+    let dosis_ug = dosis_mg * 1000;
+    let konzentration = dosis_ug / volumen_ml;
+
+    let gamma = (laufrate * konzentration) / (gewicht * 60);
+
+    document.getElementById('ergebnis').innerHTML =
+        "γ = " + gamma.toFixed(2) + " µg/kg/min";
+}
+
+// Initial laden
+renderMedikamente(medikamente);
+
+</script>
+
+</body>
+</html>
